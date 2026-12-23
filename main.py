@@ -1,35 +1,35 @@
 #!/usr/bin/env python3
-"""Write the elevator one-liner entry to entry.txt in MAKEFUN_OUTPUT_DIR.
+"""Elevator excuse entry.
 
-The program uses only the Python standard library, performs no network
-access, and writes only inside the directory named by MAKEFUN_OUTPUT_DIR
-(default: /output). The output file contains exactly the one-line entry:
-no trailing newline and no extra decoration, so repeated runs produce
-byte-identical files.
+The whole entry is a single sentence spoken by a lift that has finally
+been asked to account for itself. This program does exactly one job:
+it writes that sentence, unchanged, into entry.txt inside whichever
+output directory the harness points MAKEFUN_OUTPUT_DIR at, falling
+back to /output when the variable is not set.
 """
 
 import os
-from pathlib import Path
 
-ENTRY = (
+LINE = (
     "I stopped because the 5th floor button is the one that sticks, "
     "and the man who pressed it is the one who has been promising "
     "a quick fix since 2018."
 )
 
-MAX_ENTRY_CHARS = 160
+
+def check(line: str) -> str:
+    """Refuse anything the scorer would throw away unread."""
+    if "\n" in line or not 1 <= len(line) <= 160:
+        raise ValueError("entry must be one line of at most 160 characters")
+    return line
 
 
 def main() -> None:
-    if len(ENTRY) > MAX_ENTRY_CHARS or "\n" in ENTRY:
-        raise ValueError("entry must be a single line of at most 160 characters")
-
-    output_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
-    output_dir.mkdir(parents=True, exist_ok=True)
-
-    # Write raw UTF-8 bytes so the result does not depend on the
-    # platform's default newline translation or text encoding.
-    (output_dir / "entry.txt").write_bytes(ENTRY.encode("utf-8"))
+    output_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    os.makedirs(output_dir, exist_ok=True)
+    target = os.path.join(output_dir, "entry.txt")
+    with open(target, "w", encoding="utf-8", newline="\n") as handle:
+        handle.write(check(LINE) + "\n")
 
 
 if __name__ == "__main__":
